@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="" xml:lang="">
+  <head>
+    <title>Disease dynamics</title>
+    <meta charset="utf-8" />
+    <meta name="author" content="Christopher Moore" />
+    <script src="libs/header-attrs-2.32/header-attrs.js"></script>
+    <link href="libs/remark-css-0.0.1/default.css" rel="stylesheet" />
+    <link href="libs/remark-css-0.0.1/default-fonts.css" rel="stylesheet" />
+  </head>
+  <body>
+    <textarea id="source">
+class: center, middle, inverse, title-slide
+
+.title[
+# Disease dynamics
+]
+.author[
+### Christopher Moore
+]
+
+---
+
+
+
+
+# Diversity of disease models
+
+There are many different models of disease dynamics, given the *enormous* diversity of pathogen, vector, and host life histories. (Notice that we are only considering the dynamics of the host and not the pathogen.)
+
+As some examples:
+
+--
+
+I. Susceptibles become infected, and remain infected for their lives
+
+--
+
+II. Susceptibles become infected, fight off the disease, and again become susceptible
+
+--
+
+III. Susceptibles become infected, fight off the disease, and become resistant to subsequent infection
+
+--
+
+IV. Some diseases include a latent period before making the infected infectious
+
+--
+
+V. Some diseases can exist post-infected "carriers" that are no longer harmed, but can be indefinitely infectious
+
+--
+
+VI. Some diseases are maternally inherited
+
+--
+
+VII. Some diseases include vectors
+
+---
+# Diversity of disease models
+
+There are many different models of disease dynamics, given the *enormous* diversity of pathogen, vector, and host life histories. (Notice that we are only considering the dynamics of the host and not the pathogen.)
+
+As some examples:
+
+I. Susceptibles become infected, and remain infected for their lives (**SI model**)
+
+II. Susceptibles become infected, fight off the disease, and again become susceptible (**SIS model**)
+
+III. Susceptibles become infected, fight off the disease, and become resistant to subsequent infection (**SIR model**)
+
+IV. Some diseases include a latent period before making the infected infectious (**SEIR model**)
+
+V. Some diseases can exist post-infected "carriers" that are no longer harmed, but can be indefinitely infectious (**Carrier state model**)
+
+VI. Some diseases are maternally inherited (**MSI, MSIR, etc. model**)
+
+VII. Some diseases include vectors
+
+---
+# Diversity of disease models
+
+There are many different models of disease dynamics, given the *enormous* diversity of pathogen, vector, and host life histories. (Notice that we are only considering the dynamics of the host and not the pathogen.)
+
+As some examples:
+
+I. &lt;font color="red"&gt; Susceptibles become infected, and remain infected for their lives (**SI model**)&lt;/font&gt;
+
+II. Susceptibles become infected, fight off the disease, and again become susceptible (**SIS model**)
+
+III. &lt;font color="red"&gt; Susceptibles become infected, fight off the disease, and become resistant to subsequent infection (**SIR model**)&lt;/font&gt;
+
+
+IV. &lt;font color="red"&gt;Some diseases include a latent period before making the infected infectious (**SEIR model**)&lt;/font&gt;
+
+V. Some diseases can exist post-infected "carriers" that are no longer harmed, but can be indefinitely infectious (**Carrier state model**)
+
+VI. Some diseases are maternally inherited (**MSI, MSIR, etc. model**)
+
+VII. Some diseases include vectors
+
+---
+# Susceptible-infected (SI) model
+
+The simplest disease model includes 2 state variables to represent a **s**usceptible portion of the population and an **i**nfected portion of the population.
+
+--
+
+First, let's assume that the host popualtion is *constant* over time. We can generally write down a system of equations to describe the dynamics:
+
+--
+
+`$$\begin{aligned}
+\frac{\mathrm{d}S}{\mathrm{d}t} &amp;= f_1(S, I) \\
+\frac{\mathrm{d}I}{\mathrm{d}t} &amp;= f_2(S, I)
+\end{aligned}$$`
+
+--
+
+But also describe the simplest form with a transmission coefficient representing the probability that an infected contacts a susceptible and be transmitted:
+
+`$$\begin{aligned}
+\frac{\mathrm{d}S}{\mathrm{d}t} &amp;= -\beta SI \\
+\frac{\mathrm{d}I}{\mathrm{d}t} &amp;= \beta SI
+\end{aligned}$$`
+
+---
+# Susceptible-infected (SI) model
+
+Let's exame the effect of transmission coefficient, `\(\beta\)` on disease dynaimcs. Graphically solve the model with different values of `\(\beta\)` and plot your results of infecteds as a times series with different values of `\(\beta\)` on the graph.
+
+`$$\begin{aligned}
+\frac{\mathrm{d}S}{\mathrm{d}t} &amp;= -\beta SI \\
+\frac{\mathrm{d}I}{\mathrm{d}t} &amp;= \beta SI
+\end{aligned}$$`
+
+---
+# Susceptible-infected (SI) model
+
+``` r
+SI &lt;- function(t, y, parameters) {
+	S &lt;- y[1]
+	I &lt;- y[2]
+	beta &lt;- parameters[1]
+	dS &lt;- -beta*S*I
+	dI &lt;- beta*S*I
+	return(list(c(dS, dI)))
+}
+SI.init &lt;- c(S = 0.99, I = 0.01)
+SI.times &lt;- seq(from = 0, to = 25, by = 0.1)
+betas &lt;- seq(from = 0, to = 1, by = 0.05)
+cols &lt;- colorRampPalette(c("red", "blue"))(length(betas))
+for (i in 1:length(betas)){
+  SI.parms &lt;- c(beta = betas[i])
+  SI.out &lt;- ode(y = SI.init, times = SI.times, func = SI, parms = SI.parms)
+  if (i == 1) {
+      plot(x = SI.out[,1], y = SI.out[,3], ylim = c(0, 1), type = "l", col = cols[i])	
+    } else {
+    	lines(x = SI.out[,1], y = SI.out[,3], col = cols[i])
+    }
+}
+```
+
+---
+# Susceptible-infected (SI) model
+![](Disease_files/figure-html/SITimeSeries-1.png)&lt;!-- --&gt;
+
+---
+# Susceptible-infected (SI) model
+
+Notice that we are working in *proportion of a constant population*. This means `\(S\)` can be expressed in terms of `\(I\)` and vice versa becuase `\(N = S + I\)`, AND we are setting `\(N = 1\)`. This means that `\(1 = S + I\)`.
+
+--
+
+In terms of our equation, that means we can substitute for `\(S\)` or `\(I\)` and solve. This is done as eq. 1 in the book that shows that
+`$$\frac{\mathrm{d}I}{\mathrm{d}t} = \beta SI$$`
+can be written as
+`$$\frac{\mathrm{d}I}{\mathrm{d}t} = \beta I(1 - I)$$`
+
+--
+
+That's logistic!
+
+---
+class: inverse, middle, center
+
+![oprah](https://i.imgflip.com/288hiy.jpg)
+
+---
+# Susceptible-infected (SI) model
+With vital rates, where `\(\mu\)` is the birth rate and `\(\nu\)` is the death rate.
+
+`$$\begin{aligned}
+\frac{\mathrm{d}S}{\mathrm{d}t} &amp;= \mu N -\frac{\beta SI}{N} - \nu S \\
+\frac{\mathrm{d}I}{\mathrm{d}t} &amp;= \frac{\beta SI}{N}- \nu I
+\end{aligned}$$`
+
+--
+
+Notice that the death rate is the same for susceptibles and infecteds. We could also include an infedted death rate. E.g., 
+
+`$$\begin{aligned}
+\frac{\mathrm{d}S}{\mathrm{d}t} &amp;= \mu N -\frac{\beta SI}{N} - \nu S \\
+\frac{\mathrm{d}I}{\mathrm{d}t} &amp;= \frac{\beta SI}{N}- \gamma I
+\end{aligned}$$`
+
+---
+# Susceptible-infected-recovered (SIR) model
+
+We now add a state variable for a portion of the population who has **r**ecovered from being infected.
+
+--
+
+We also need to add a parameter for the rate of recovery; let's say `\(v\)`.
+
+--
+
+`$$\begin{aligned}
+\frac{\mathrm{d}S}{\mathrm{d}t} &amp;= -\beta SI \\
+\frac{\mathrm{d}I}{\mathrm{d}t} &amp;= \beta SI - vI \\
+\frac{\mathrm{d}R}{\mathrm{d}t} &amp;= vI
+\end{aligned}$$`
+
+
+---
+# Susceptible-infected-recovered (SIR) model
+Vandermeer and Goldberg describe the significance of the relationship between the two important parameters, recovery and transmission rates, `\(v\)` and `\(\beta\)`, respectively.
+
+--
+
+From the SI model, `\(\frac{v}{\beta}\)` was a critical ratio that determined whether the equilibrium for infecteds will be 0 or 1.
+
+--
+
+In the SIR model, the `\(I\)` derivative can be arranged algebraically where `\(\frac{\beta}{v}\)` acts as a threshold as to wether the infected portion will increase or decline. It's realted to `\(R_0\)`, a universal parameter known as the **the basic reproductive ratio** defined as *the average number of secondary infected cases  arising from an average primary case in an entirely susceptible population*. In other words, it's the rate of infection per recovery rate.
+
+---
+# Susceptible-infected-recovered (SIR) model
+
+&lt;iframe width="560" height="315" src="https://www.youtube.com/embed/X-YR3UlH3aA" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen&gt;&lt;/iframe&gt;
+
+---
+# Susceptible-infected-recovered (SIR) model
+Vandermeer and Goldberg describe the significance of the relationship between the two important parameters, recovery and transmission rates, `\(v\)` and `\(\beta\)`, respectively.
+
+From the SI model, `\(\frac{v}{\beta}\)` was a critical ratio that determined whether the equilibrium for infecteds will be 0 or 1.
+
+In the SIR model, the `\(I\)` derivative can be arranged algebraically where `\(\frac{\beta}{v}\)` acts as a threshold as to wether the infected portion will increase or decline. It's realted to `\(R_0\)`, a universal parameter known as the **the basic reproductive ratio** defined as *the average number of secondary infected cases  arising from an average primary case in an entirely susceptible population*. In other words, it's the rate of infection per recovery rate.
+
+Create a time series for an SIR model. Pretend the suscetible population is Colby (roughly 2000 people on campus) and one person returns from winter break with a pathogen that is transmitted with a probability of 0.5. Create a time series to show how the infected Mules change over time for recovery rates both of 0.1 and 0.5. What and when are the peaks (maximum `\(I\)`) for each?
+
+---
+
+# Susceptible-infected-recovered (SIR) model
+`\(I\)` is the red line and `\(v = 0.1\)`:
+![](Disease_files/figure-html/unnamed-chunk-2-1.png)&lt;!-- --&gt;
+
+
+``` r
+max(SIR.out[,3]) # prop. I
+## [1] 0.4782124
+SIR.out[,1][which(SIR.out[,3] == max(SIR.out[,3]))] # Days
+## [1] 22.9
+```
+
+
+---
+# Susceptible-infected-recovered (SIR) model
+`\(I\)` is the red line and `\(v = 0.5\)`:
+![](Disease_files/figure-html/unnamed-chunk-4-1.png)&lt;!-- --&gt;
+
+
+``` r
+max(SIR.out[,3]) # prop. I
+## [1] 5e-04
+SIR.out[,1][which(SIR.out[,3] == max(SIR.out[,3]))] # Days
+## [1] 0
+```
+
+---
+# Susceptible-infected-recovered (SIR) model
+### `\(\frac{\beta}{v} &gt; 1\)`
+
+![](Disease_files/figure-html/unnamed-chunk-6-1.png)&lt;!-- --&gt;
+
+---
+# Susceptible-infected-recovered (SIR) model
+### `\(\frac{\beta}{v} &lt; 1\)`
+
+![](Disease_files/figure-html/unnamed-chunk-7-1.png)&lt;!-- --&gt;
+
+---
+# Susceptible-infected-recovered (SIR) model
+
+
+&lt;video width="500" height="500" controls="controls" loop&gt;
+  &lt;source src="Disease_files/SIR.mp4" type="video/mp4"&gt;
+&lt;/video&gt;
+
+---
+# Nice model, Chris, but how'bout those data?
+
+&lt;div class="figure" style="text-align: center"&gt;
+&lt;img src="Disease_files/Plague.jpg" alt=" " width="49%" /&gt;&lt;img src="Disease_files/Flu.jpg" alt=" " width="49%" /&gt;
+&lt;p class="caption"&gt; &lt;/p&gt;
+&lt;/div&gt;
+    </textarea>
+<style data-target="print-only">@media screen {.remark-slide-container{display:block;}.remark-slide-scaler{box-shadow:none;}}</style>
+<script src="https://remarkjs.com/downloads/remark-latest.min.js"></script>
+<script>var slideshow = remark.create({
+  "highlightStyle": "github",
+  "highlightLines": true,
+  "countIncrementalSlides": false
+});
+if (window.HTMLWidgets) slideshow.on('afterShowSlide', function (slide) {
+  window.dispatchEvent(new Event('resize'));
+});
+(function(d) {
+  var s = d.createElement("style"), r = d.querySelector(".remark-slide-scaler");
+  if (!r) return;
+  s.type = "text/css"; s.innerHTML = "@page {size: " + r.style.width + " " + r.style.height +"; }";
+  d.head.appendChild(s);
+})(document);
+
+(function(d) {
+  var el = d.getElementsByClassName("remark-slides-area");
+  if (!el) return;
+  var slide, slides = slideshow.getSlides(), els = el[0].children;
+  for (var i = 1; i < slides.length; i++) {
+    slide = slides[i];
+    if (slide.properties.continued === "true" || slide.properties.count === "false") {
+      els[i - 1].className += ' has-continuation';
+    }
+  }
+  var s = d.createElement("style");
+  s.type = "text/css"; s.innerHTML = "@media print { .has-continuation { display: none; } }";
+  d.head.appendChild(s);
+})(document);
+// delete the temporary CSS (for displaying all slides initially) when the user
+// starts to view slides
+(function() {
+  var deleted = false;
+  slideshow.on('beforeShowSlide', function(slide) {
+    if (deleted) return;
+    var sheets = document.styleSheets, node;
+    for (var i = 0; i < sheets.length; i++) {
+      node = sheets[i].ownerNode;
+      if (node.dataset["target"] !== "print-only") continue;
+      node.parentNode.removeChild(node);
+    }
+    deleted = true;
+  });
+})();
+// add `data-at-shortcutkeys` attribute to <body> to resolve conflicts with JAWS
+// screen reader (see PR #262)
+(function(d) {
+  let res = {};
+  d.querySelectorAll('.remark-help-content table tr').forEach(tr => {
+    const t = tr.querySelector('td:nth-child(2)').innerText;
+    tr.querySelectorAll('td:first-child .key').forEach(key => {
+      const k = key.innerText;
+      if (/^[a-z]$/.test(k)) res[k] = t;  // must be a single letter (key)
+    });
+  });
+  d.body.setAttribute('data-at-shortcutkeys', JSON.stringify(res));
+})(document);
+(function() {
+  "use strict"
+  // Replace <script> tags in slides area to make them executable
+  var scripts = document.querySelectorAll(
+    '.remark-slides-area .remark-slide-container script'
+  );
+  if (!scripts.length) return;
+  for (var i = 0; i < scripts.length; i++) {
+    var s = document.createElement('script');
+    var code = document.createTextNode(scripts[i].textContent);
+    s.appendChild(code);
+    var scriptAttrs = scripts[i].attributes;
+    for (var j = 0; j < scriptAttrs.length; j++) {
+      s.setAttribute(scriptAttrs[j].name, scriptAttrs[j].value);
+    }
+    scripts[i].parentElement.replaceChild(s, scripts[i]);
+  }
+})();
+(function() {
+  var links = document.getElementsByTagName('a');
+  for (var i = 0; i < links.length; i++) {
+    if (/^(https?:)?\/\//.test(links[i].getAttribute('href'))) {
+      links[i].target = '_blank';
+    }
+  }
+})();
+// adds .remark-code-has-line-highlighted class to <pre> parent elements
+// of code chunks containing highlighted lines with class .remark-code-line-highlighted
+(function(d) {
+  const hlines = d.querySelectorAll('.remark-code-line-highlighted');
+  const preParents = [];
+  const findPreParent = function(line, p = 0) {
+    if (p > 1) return null; // traverse up no further than grandparent
+    const el = line.parentElement;
+    return el.tagName === "PRE" ? el : findPreParent(el, ++p);
+  };
+
+  for (let line of hlines) {
+    let pre = findPreParent(line);
+    if (pre && !preParents.includes(pre)) preParents.push(pre);
+  }
+  preParents.forEach(p => p.classList.add("remark-code-has-line-highlighted"));
+})(document);</script>
+
+<script>
+slideshow._releaseMath = function(el) {
+  var i, text, code, codes = el.getElementsByTagName('code');
+  for (i = 0; i < codes.length;) {
+    code = codes[i];
+    if (code.parentNode.tagName !== 'PRE' && code.childElementCount === 0) {
+      text = code.textContent;
+      if (/^\\\((.|\s)+\\\)$/.test(text) || /^\\\[(.|\s)+\\\]$/.test(text) ||
+          /^\$\$(.|\s)+\$\$$/.test(text) ||
+          /^\\begin\{([^}]+)\}(.|\s)+\\end\{[^}]+\}$/.test(text)) {
+        code.outerHTML = code.innerHTML;  // remove <code></code>
+        continue;
+      }
+    }
+    i++;
+  }
+};
+slideshow._releaseMath(document);
+</script>
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+(function () {
+  var script = document.createElement('script');
+  script.type = 'text/javascript';
+  script.src  = 'https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-MML-AM_CHTML';
+  if (location.protocol !== 'file:' && /^https?:/.test(script.src))
+    script.src  = script.src.replace(/^https?:/, '');
+  document.getElementsByTagName('head')[0].appendChild(script);
+})();
+</script>
+  </body>
+</html>
